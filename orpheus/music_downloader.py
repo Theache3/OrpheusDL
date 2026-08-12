@@ -2,7 +2,7 @@ import logging, os, ffmpeg, sys
 import shutil
 import unicodedata
 from dataclasses import asdict
-from time import strftime, gmtime
+from time import strftime, gmtime, sleep
 
 from ffmpeg import Error
 
@@ -119,6 +119,7 @@ class Downloader:
             self.print(f'Service used for downloading: {self.module_settings[custom_module].service_name}')
             original_service = str(self.service_name)
             self.load_module(custom_module)
+            delay = self.global_settings['general'].get('delay_between_tracks', 0)
             for index, track_id in enumerate(playlist_info.tracks, start=1):
                 self.set_indent_number(2)
                 print()
@@ -146,12 +147,19 @@ class Downloader:
                         self.download_track(track_id, album_location=playlist_path, track_index=index, number_of_tracks=number_of_tracks, indent_level=2, m3u_playlist=m3u_playlist_path, extra_kwargs=playlist_info.track_extra_kwargs)
                     else:
                         self.print(f'Track {track_info.name} not found, skipping')
+                if delay > 0 and index < number_of_tracks:
+                    self.print(f'Waiting {delay}s before next track...')
+                    sleep(delay)
         else:
+            delay = self.global_settings['general'].get('delay_between_tracks', 0)
             for index, track_id in enumerate(playlist_info.tracks, start=1):
                 self.set_indent_number(2)
                 print()
                 self.print(f'Track {index}/{number_of_tracks}', drop_level=1)
                 self.download_track(track_id, album_location=playlist_path, track_index=index, number_of_tracks=number_of_tracks, indent_level=2, m3u_playlist=m3u_playlist_path, extra_kwargs=playlist_info.track_extra_kwargs)
+                if delay > 0 and index < number_of_tracks:
+                    self.print(f'Waiting {delay}s before next track...')
+                    sleep(delay)
 
         self.set_indent_number(1)
         self.print(f'=== Playlist {playlist_info.name} downloaded ===', drop_level=1)
@@ -235,11 +243,15 @@ class Downloader:
             # Download booklet, animated album cover and album cover if present
             self._download_album_files(album_path, album_info)
 
+            delay = self.global_settings['general'].get('delay_between_tracks', 0)
             for index, track_id in enumerate(album_info.tracks, start=1):
                 self.set_indent_number(indent_level + 1)
                 print()
                 self.print(f'Track {index}/{number_of_tracks}', drop_level=1)
                 self.download_track(track_id, album_location=album_path, track_index=index, number_of_tracks=number_of_tracks, main_artist=artist_name, cover_temp_location=cover_temp_location, indent_level=indent_level+1, extra_kwargs=album_info.track_extra_kwargs)
+                if delay > 0 and index < number_of_tracks:
+                    self.print(f'Waiting {delay}s before next track...')
+                    sleep(delay)
 
             self.set_indent_number(indent_level)
             self.print(f'=== Album {album_info.name} downloaded ===', drop_level=1)
@@ -265,11 +277,14 @@ class Downloader:
         artist_path = self.path + sanitise_name(artist_name) + '/'
 
         self.set_indent_number(2)
+        delay = self.global_settings['general'].get('delay_between_tracks', 0)
         tracks_downloaded = []
         for index, album_id in enumerate(artist_info.albums, start=1):
             print()
             self.print(f'Album {index}/{number_of_albums}', drop_level=1)
             tracks_downloaded += self.download_album(album_id, artist_name=artist_name, path=artist_path, indent_level=2, extra_kwargs=artist_info.album_extra_kwargs)
+            if delay > 0 and index < number_of_albums:
+                sleep(delay)
 
         self.set_indent_number(2)
         skip_tracks = self.global_settings['artist_downloading']['separate_tracks_skip_downloaded']
@@ -279,6 +294,9 @@ class Downloader:
             print()
             self.print(f'Track {index}/{number_of_tracks_new}', drop_level=1)
             self.download_track(track_id, album_location=artist_path, main_artist=artist_name, number_of_tracks=1, indent_level=2, extra_kwargs=artist_info.track_extra_kwargs)
+            if delay > 0 and index < number_of_tracks_new:
+                self.print(f'Waiting {delay}s before next track...')
+                sleep(delay)
 
         self.set_indent_number(1)
         tracks_skipped = number_of_tracks - number_of_tracks_new
