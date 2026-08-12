@@ -9,3 +9,17 @@ temp/
 .python-version
 modules/
 extensions/
+
+# --- agregado en Fase 3 (sync.py) ---
+# Este fork es PUBLICO (CUENTAS.md): nada interno ni personal entra a git.
+# Notas internas de seguridad: describen donde viven credenciales sin rotar.
+MEJORAS.md
+# Audio descargado / archivos sueltos de prueba
+*.flac
+*.mp3
+*.m4a
+*.opus
+*.wav
+*.aac
+# Imagenes sueltas que no son del proyecto
+ChatGPT Image *
