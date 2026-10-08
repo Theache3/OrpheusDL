@@ -22,6 +22,7 @@ A modular music archival program
 - [Configuration](#configuration)
     - [Global/Formatting](#globalformatting)
         - [Format variables](#format-variables)
+- [Fork notes](#fork-notes)
 - [Contact](#contact)
 - [Acknowledgements](#acknowledgements)
 
@@ -87,7 +88,8 @@ loaded module. You'll find the configuration file here: `config/settings.json`
 {
     "download_path": "./downloads/",
     "download_quality": "hifi",
-    "search_limit": 10
+    "search_limit": 10,
+    "delay_between_tracks": 3
 }
 ```
 
@@ -103,6 +105,8 @@ loaded module. You'll find the configuration file here: `config/settings.json`
 **NOTE: The `download_quality` really depends on the used modules, so check out the modules README.md**
 
 `search_limit`: How many search results are shown
+
+`delay_between_tracks`: *(fork addition, see [Fork notes](#fork-notes))* Seconds to wait between consecutive tracks when downloading albums, playlists and artists. `0` disables it
 
 
 ### Global/Formatting:
@@ -225,6 +229,16 @@ selected module
 | embed_lyrics        | Embeds the (unsynced) lyrics inside every track                                                                                                                     |
 | embed_synced_lyrics | Embeds the synced lyrics inside every track (needs `embed_lyrics` to be enabled) (required for [Roon](https://community.roonlabs.com/t/1-7-lyrics-tag-guide/85182)) |
 | save_synced_lyrics  | Saves the synced lyrics inside a  `.lrc` file in the same directory as the track with the same `track_format` variables                                             |
+
+<!-- Fork notes -->
+## Fork notes
+
+This is a personal fork of [OrfiTeam/OrpheusDL](https://github.com/OrfiTeam/OrpheusDL) (branch `mods-tomas`, remote `upstream` = the original). It tracks upstream and only adds:
+
+* **`general.delay_between_tracks`** (default `3`, in seconds): a pause between tracks so long runs (a whole album, a playlist, an artist's discography) don't hammer the streaming services' APIs. Implemented in `orpheus/music_downloader.py` for playlist, album and artist downloads (in artist mode it also waits between albums); the pause is skipped after the last item. Set it to `0` to get the upstream behaviour. If the key is missing from an existing `config/settings.json` the downloader treats it as `0`, but Orpheus fills in any missing default key on startup, so it shows up after the first run.
+* A stricter `.gitignore` (audio files, `config/`, `modules/` and `extensions/` stay out of git, because `config/settings.json` holds account credentials and each module is its own third-party repository).
+
+Everything under `modules/` (Beatport, Deezer, SoundCloud and Tidal in this setup) belongs to its authors and is not modified here. The upstream README examples use Qobuz, which is **not** installed in this setup. Heads up when reading the code: `orpheus/core.py` globally disables SSL certificate verification (`CURL_CA_BUNDLE=''`, warnings silenced); that is upstream behaviour, not something this fork introduced.
 
 <!-- Contact -->
 ## Contact
